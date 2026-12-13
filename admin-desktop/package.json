@@ -1,0 +1,47 @@
+{
+  "name": "digital-shield-admin",
+  "version": "1.0.0",
+  "description": "Ung dung Quan tri SOC doc lap tren Windows cho he thong Phong tranh lua dao",
+  "main": "main.js",
+  "author": "La Chan So SOC",
+  "license": "PRIVATE",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64",
+    "test:unit": "node test-config.js"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "vn.lachanso.soc.admin",
+    "productName": "LaChanSo-SOC-Admin",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "config-store.js",
+      "desktop-secrets.json",
+      "ui/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "LaChanSo-SOC-Admin.exe"
+    }
+  }
+}

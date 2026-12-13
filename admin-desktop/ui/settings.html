@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <title>Cài đặt Kết nối SOC Admin</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1a1f2e;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --emerald: #10b981;
+      --lime: #bef264;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #064e3b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(190, 242, 100, 0.16);
+      color: var(--lime);
+      border: 1px solid rgba(190, 242, 100, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+    p.desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 22px; }
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: Consolas, monospace;
+      outline: none;
+    }
+    input:focus { border-color: var(--lime); }
+    .token-row { display: flex; gap: 8px; }
+    .token-row button {
+      flex-shrink: 0;
+      background: #242938;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .status.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+    }
+    .status.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--lime); color: #064e3b; }
+    .btn-secondary { background: #242938; color: var(--text); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <span class="badge">SOC DESKTOP CLIENT</span>
+    <h1>Cài đặt Máy Chủ Quản Trị</h1>
+    <p class="desc">
+      Cấu hình địa chỉ máy chủ Backend và mã khóa <code>ADMIN_DESKTOP_TOKEN</code>.
+      Mã khóa này chỉ lưu trên máy tính của bạn để mở kênh kết nối riêng vào bảng điều khiển SOC.
+    </p>
+
+    <div class="field">
+      <label for="serverUrl">Địa chỉ Server (URL)</label>
+      <input id="serverUrl" type="url" placeholder="http://localhost:3000" />
+    </div>
+
+    <div class="field">
+      <label for="desktopToken">Desktop Access Token</label>
+      <div class="token-row">
+        <input id="desktopToken" type="password" placeholder="Nhập ADMIN_DESKTOP_TOKEN..." />
+        <button type="button" id="toggleTokenBtn">Hiện</button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status" role="status"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" id="backBtn">Quay lại SOC</button>
+      <button type="button" class="btn btn-secondary" id="testBtn">Kiểm tra</button>
+      <button type="button" class="btn btn-primary" id="saveBtn">Lưu &amp; Kết nối</button>
+    </div>
+  </main>
+
+  <script>
+    const serverUrlInput = document.getElementById('serverUrl')
+    const desktopTokenInput = document.getElementById('desktopToken')
+    const toggleTokenBtn = document.getElementById('toggleTokenBtn')
+    const statusBox = document.getElementById('statusBox')
+    const testBtn = document.getElementById('testBtn')
+    const saveBtn = document.getElementById('saveBtn')
+    const backBtn = document.getElementById('backBtn')
+
+    function showStatus(ok, message) {
+      statusBox.className = 'status ' + (ok ? 'ok' : 'err')
+      statusBox.textContent = message
+    }
+
+    async function init() {
+      const cfg = await window.socDesktop.getConfig()
+      serverUrlInput.value = cfg.serverUrl || 'http://localhost:3000'
+      desktopTokenInput.value = cfg.desktopToken || ''
+    }
+
+    toggleTokenBtn.addEventListener('click', () => {
+      const isHidden = desktopTokenInput.type === 'password'
+      desktopTokenInput.type = isHidden ? 'text' : 'password'
+      toggleTokenBtn.textContent = isHidden ? 'Ẩn' : 'Hiện'
+    })
+
+    testBtn.addEventListener('click', async () => {
+      testBtn.disabled = true
+      showStatus(true, 'Đang kiểm tra kết nối tới máy chủ...')
+      try {
+        const res = await window.socDesktop.testConnection({
+          serverUrl: serverUrlInput.value,
+          desktopToken: desktopTokenInput.value,
+        })
+        showStatus(res.ok, res.message)
+      } catch (err) {
+        showStatus(false, err.message || 'Lỗi kiểm tra kết nối.')
+      } finally {
+        testBtn.disabled = false
+      }
+    })
+
+    saveBtn.addEventListener('click', async () => {
+      saveBtn.disabled = true
+      try {
+        const payload = {
+          serverUrl: serverUrlInput.value,
+          desktopToken: desktopTokenInput.value,
+        }
+        await window.socDesktop.saveConfig(payload)
+        showStatus(true, 'Đã lưu cấu hình! Đang kết nối tới cổng SOC...')
+        await window.socDesktop.openDashboard()
+      } catch (err) {
+        showStatus(false, err.message || 'Không thể lưu cấu hình.')
+      } finally {
+        saveBtn.disabled = false
+      }
+    })
+
+    backBtn.addEventListener('click', () => window.socDesktop.openDashboard())
+
+    init()
+  </script>
+</body>
+</html>

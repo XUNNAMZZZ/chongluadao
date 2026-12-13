@@ -1,26 +1,566 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Enable Tailwind v4 class-based dark mode with .dark selector */
+@custom-variant dark (&:where(.dark, .dark *));
 
+/* Register CSS custom properties into Tailwind v4 Theme utilities */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
+/* ============================================================
+   DESIGN SYSTEM TOKENS — Phòng tránh lừa đảo
+   Primary Pair 1: Xanh Ngọc Lục Bảo (#1F8A65) & Vàng Chanh Neon (#BEF264)
+   Primary Pair 2: Cam Hổ Phách (#F59E0B) & Đỏ San Hô (#EF4444)
+   WCAG AA Contrast Verified (Light & Dark Mode)
+   ============================================================ */
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+
+    /* 1. Mandatory Tokens (Light Mode) */
+    --bg-page: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-surface-muted: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --border-subtle: #E2E8F0;
+    --brand-emerald: #1F8A65;
+    --brand-emerald-dark: #115E44;
+    --brand-lime: #BEF264;
+    --brand-lime-text: #064E3B;
+
+    /* 2. Secondary Alert Pair (Light Mode) */
+    --brand-amber: #F59E0B;
+    --brand-amber-light: #FFFBEB;
+    --brand-amber-border: #FCD34D;
+    --brand-amber-text: #92400E;
+
+    --brand-coral: #EF4444;
+    --brand-coral-light: #FEF2F2;
+    --brand-coral-border: #FCA5A5;
+    --brand-coral-text: #991B1B;
+
+    /* 3. Semantic Mappings for Components & Tailwind Base */
+    --background: var(--bg-page);
+    --foreground: var(--text-primary);
+    --card: var(--bg-surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--bg-surface);
+    --popover-foreground: var(--text-primary);
+
+    --primary: var(--brand-emerald);
+    --primary-foreground: #FFFFFF;
+    --primary-hover: var(--brand-emerald-dark);
+
+    --secondary: var(--bg-surface-muted);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--bg-surface-muted);
+    --muted-foreground: var(--text-secondary);
+    --accent: rgba(31, 138, 101, 0.12);
+    --accent-foreground: var(--brand-emerald);
+
+    --destructive: var(--brand-coral);
+    --destructive-foreground: #FFFFFF;
+    --destructive-hover: #DC2626;
+
+    --success: #10B981;
+    --success-foreground: #FFFFFF;
+    --warning: var(--brand-amber);
+    --warning-foreground: #FFFFFF;
+
+    --border: var(--border-subtle);
+    --input: var(--border-subtle);
+    --ring: var(--brand-emerald);
+    --radius: 0.75rem;
+
+    /* 4. Lucian UX Tokens Compatibility */
+    --ux-page: var(--bg-page);
+    --ux-surface: var(--bg-surface);
+    --ux-surface-2: var(--bg-surface-muted);
+    --ux-surface-3: #E2E8F0;
+    --ux-ink: var(--text-primary);
+    --ux-ink-2: var(--text-secondary);
+    --ux-ink-3: #94A3B8;
+    --ux-line: var(--border-subtle);
+    --ux-line-2: #CBD5E1;
+    --ux-accent: var(--brand-emerald);
+    --ux-accent-2: #0284C7;
+    --ux-accent-soft: rgba(31, 138, 101, 0.12);
+    --ux-accent-ink: #FFFFFF;
+    --ux-mint: #10B981;
+    --ux-warn: var(--brand-amber);
+    --ux-danger: var(--brand-coral);
+    --ux-glass: rgba(255, 255, 255, 0.85);
+    --ux-glass-line: rgba(255, 255, 255, 0.95);
+    --ux-shadow: rgba(15, 23, 42, 0.08);
+    --ux-shadow-strong: rgba(15, 23, 42, 0.16);
+    --ux-grad: linear-gradient(120deg, #1F8A65, #10B981 55%, #BEF264);
+    --ux-ease: cubic-bezier(.2,.8,.2,1);
+    --ux-spring: cubic-bezier(.34,1.45,.64,1);
+
+    /* Legacy Brand Variables */
+    --brand-red: var(--brand-coral);
+    --brand-red-hover: #DC2626;
+    --brand-navy: #0F172A;
+    --brand-dark: #0F172A;
+    --brand-green: var(--brand-emerald);
+    --brand-cyan: #0284C7;
+    --brand-purple: #7C3AED;
+  }
+
+  .dark, [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* 1. Mandatory Tokens (Dark Mode) */
+    --bg-page: #071310;
+    --bg-surface: #0D211C;
+    --bg-surface-muted: #132E27;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --border-subtle: #1E4238;
+    --brand-emerald: #166B4E;
+    --brand-emerald-dark: #0D4733;
+    --brand-lime: #BEF264;
+    --brand-lime-text: #064E3B;
+
+    /* 2. Secondary Alert Pair (Dark Mode Saturated Tones) */
+    --brand-amber: #F59E0B;
+    --brand-amber-light: #271C08;
+    --brand-amber-border: #F59E0B;
+    --brand-amber-text: #FEF3C7;
+
+    --brand-coral: #EF4444;
+    --brand-coral-light: #2A0E12;
+    --brand-coral-border: #EF4444;
+    --brand-coral-text: #FEE2E2;
+
+    /* 3. Semantic Mappings for Dark Components */
+    --background: var(--bg-page);
+    --foreground: var(--text-primary);
+    --card: var(--bg-surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--bg-surface);
+    --popover-foreground: var(--text-primary);
+
+    --primary: #34D399;
+    --primary-foreground: #062C22;
+    --primary-hover: #10B981;
+
+    --secondary: var(--bg-surface-muted);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--bg-surface-muted);
+    --muted-foreground: var(--text-secondary);
+    --accent: rgba(52, 211, 153, 0.15);
+    --accent-foreground: #34D399;
+
+    --destructive: var(--brand-coral);
+    --destructive-foreground: #FFFFFF;
+    --destructive-hover: #F87171;
+
+    --success: #34D399;
+    --success-foreground: #062C22;
+    --warning: #FBBF24;
+    --warning-foreground: #062C22;
+
+    --border: var(--border-subtle);
+    --input: var(--border-subtle);
+    --ring: #34D399;
+
+    /* 4. Lucian UX Tokens Compatibility (Dark) */
+    --ux-page: var(--bg-page);
+    --ux-surface: var(--bg-surface);
+    --ux-surface-2: var(--bg-surface-muted);
+    --ux-surface-3: #1A3D34;
+    --ux-ink: var(--text-primary);
+    --ux-ink-2: var(--text-secondary);
+    --ux-ink-3: #94A3B8;
+    --ux-line: var(--border-subtle);
+    --ux-line-2: rgba(255,255,255,.14);
+    --ux-accent: #34D399;
+    --ux-accent-2: #38BDF8;
+    --ux-accent-soft: rgba(52, 211, 153, 0.15);
+    --ux-accent-ink: #062C22;
+    --ux-mint: #34D399;
+    --ux-warn: #FBBF24;
+    --ux-danger: #F87171;
+    --ux-glass: rgba(13, 33, 28, 0.85);
+    --ux-glass-line: rgba(30, 66, 56, 0.85);
+    --ux-shadow: rgba(0,0,0,.45);
+    --ux-shadow-strong: rgba(0,0,0,.75);
+    --ux-grad: linear-gradient(120deg, #166B4E, #10B981 55%, #BEF264);
+
+    --brand-red: #F87171;
+    --brand-red-hover: #EF4444;
+    --brand-navy: #071310;
+    --brand-dark: #0D211C;
+    --brand-green: #34D399;
+    --brand-amber: #FBBF24;
+    --brand-cyan: #38BDF8;
+    --brand-purple: #A78BFA;
   }
 }
 
-body {
-  background: var(--background);
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  }
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  button, a {
+    transition: all 0.22s cubic-bezier(.2,.8,.2,1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active, a:active {
+    transform: scale(0.97);
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--ux-line-2); border-radius: 9999px; }
+  .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); }
+}
+
+/* =====================================================
+   KEYFRAME ANIMATIONS & IDLE AMBIENT PHYSICS
+   ===================================================== */
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes pulseGlow {
+  0%,100% { opacity: 1; box-shadow: 0 0 12px rgba(31,138,101,.4); }
+  50%     { opacity: .85; box-shadow: 0 0 24px rgba(31,138,101,.7); }
+}
+@keyframes radarPing {
+  0%   { transform: scale(.9); opacity: .9; }
+  50%  { transform: scale(1.08); opacity: .3; }
+  100% { transform: scale(.9); opacity: .9; }
+}
+@keyframes terminalBlink {
+  0%,100% { opacity: 1; }
+  50%     { opacity: 0; }
+}
+@keyframes float {
+  0%,100% { transform: translate3d(0, 0, 0); }
+  50%     { transform: translate3d(0, -6px, 0); }
+}
+
+/* Smooth Up & Down Equilibrium Oscillation (Dao động lên xuống mượt mà tại vị trí cân bằng cố định) */
+@keyframes bobEquilibrium {
+  0%   { transform: translate3d(0, -9px, 0) rotate(-1.2deg); }
+  50%  { transform: translate3d(0, 9px, 0) rotate(1.2deg); }
+  100% { transform: translate3d(0, -9px, 0) rotate(-1.2deg); }
+}
+.animate-bob-equilibrium {
+  animation: bobEquilibrium 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes floatOrganic {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, -10px, 0) rotate(-1.5deg);
+  }
+}
+.animate-float-organic {
+  animation: floatOrganic 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes pendulumSwing {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50%      { transform: rotate(1.6deg); }
+}
+.animate-pendulum {
+  animation: pendulumSwing 4.2s ease-in-out infinite;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+/* Background Architecture (Xen kẽ Xanh Ngọc Lục Bảo & Trắng Sáng Lưới Kỹ Thuật 40px) */
+.bg-section-emerald {
+  background-color: var(--brand-emerald);
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+.dark .bg-section-emerald {
+  background-color: #091E17;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.bg-section-tech {
+  background-color: var(--bg-page);
+  background-image: 
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+.dark .bg-section-tech {
+  background-color: #06120E;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes ambientFloatA {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+  33%      { transform: translate3d(0, -8px, 0) rotate(2.5deg); }
+  66%      { transform: translate3d(0, 7px, 0) rotate(-2deg); }
+}
+@keyframes ambientFloatB {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+  40%      { transform: translate3d(0, 8px, 0) rotate(-3deg); }
+  80%      { transform: translate3d(0, -7px, 0) rotate(2deg); }
+}
+@keyframes driftSlow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25%      { transform: translate3d(5px, -7px, 0) rotate(1.8deg); }
+  50%      { transform: translate3d(-6px, 4px, 0) rotate(-2.2deg); }
+  75%      { transform: translate3d(4px, 6px, 0) rotate(1.2deg); }
+}
+
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes flowDown {
+  from { stroke-dashoffset: 12; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* =====================================================
+   UTILITY CLASSES
+   ===================================================== */
+.tab-content-enter {
+  animation: slideFadeIn .28s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.animate-pulse-green { animation: pulseGlow 2.5s ease-in-out infinite; }
+.animate-radar-ping { animation: radarPing 2s ease-in-out infinite; }
+.animate-float { animation: float 5s ease-in-out infinite; }
+.animate-ambient-a { animation: ambientFloatA 5.5s ease-in-out infinite; }
+.animate-ambient-b { animation: ambientFloatB 6.2s ease-in-out -2s infinite; }
+.animate-drift { animation: driftSlow 8s ease-in-out infinite; }
+.animate-spin-slow { animation: spinSlow 20s linear infinite; }
+.animate-flow-down { animation: flowDown 0.8s linear infinite; }
+
+/* =====================================================
+   BUTTON SYSTEM
+   ===================================================== */
+
+/* Primary CTA */
+.btn-consumer-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--brand-emerald);
+  color: #FFFFFF;
+  box-shadow: 0 4px 18px 0 rgba(31,138,101,.35);
+  transition: all .22s cubic-bezier(.2,.8,.2,1);
+}
+.btn-consumer-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);
+  transform: translateX(-100%);
+  transition: transform .6s ease;
+  pointer-events: none;
+}
+.btn-consumer-primary:hover {
+  background-color: var(--brand-emerald-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px 0 rgba(31,138,101,.48);
+}
+.btn-consumer-primary:hover::before { transform: translateX(100%); }
+.btn-consumer-primary:active { transform: scale(.97); }
+
+/* Danger Red CTA */
+.btn-consumer-danger {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--brand-coral);
+  color: #FFFFFF;
+  box-shadow: 0 4px 16px 0 rgba(239,68,68,.3);
+  transition: all .22s ease;
+}
+.btn-consumer-danger:hover {
+  background-color: #DC2626;
+  transform: translateY(-1.5px);
+  box-shadow: 0 7px 22px 0 rgba(239,68,68,.42);
+}
+.btn-consumer-danger:active { transform: scale(.97); }
+
+/* Ghost / Outline */
+.btn-consumer-ghost {
+  background: transparent;
+  border: 1.5px solid var(--border);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  transition: all .22s cubic-bezier(.2,.8,.2,1);
+}
+.btn-consumer-ghost:hover {
+  background: var(--muted);
+  border-color: var(--ux-line-2);
+  transform: translateY(-1.5px);
+}
+.btn-consumer-ghost:active { transform: scale(.97); }
+
+/* =====================================================
+   CARD SYSTEM
+   ===================================================== */
+.card-consumer-hover {
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s cubic-bezier(.2,.8,.2,1), border-color .22s ease;
+}
+.card-consumer-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px -10px var(--ux-shadow-strong);
+}
+.dark .card-consumer-hover:hover {
+  box-shadow: 0 16px 40px -10px rgba(0,0,0,.7);
+  border-color: var(--ux-line-2);
+}
+
+/* Glass Card */
+.card-glass {
+  background: var(--ux-glass);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--ux-glass-line);
+  box-shadow: 0 8px 32px -8px var(--ux-shadow);
+}
+
+/* Floating Glass Sticker Card */
+.glass-sticker-badge {
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dark .glass-sticker-badge {
+  background: rgba(13, 33, 28, 0.55);
+  border: 1.5px solid rgba(52, 211, 153, 0.3);
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* =====================================================
+   PASTEL CARDS — LIGHT vs DARK THEME CONTRAST SYSTEM
+   ===================================================== */
+.pastel-card-emerald {
+  background-color: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #064E3B;
+}
+.dark .pastel-card-emerald {
+  background-color: #062C22;
+  border-color: #10B981;
+  color: #F8FAFC;
+}
+
+.pastel-card-amber {
+  background-color: #FFFBEB;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+.dark .pastel-card-amber {
+  background-color: #271C08;
+  border-color: #F59E0B;
+  color: #FEF3C7;
+}
+
+.pastel-card-coral {
+  background-color: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+.dark .pastel-card-coral {
+  background-color: #2A0E12;
+  border-color: #EF4444;
+  color: #FEE2E2;
+}
+
+.pastel-card-blue {
+  background-color: #EFF6FF;
+  border-color: #93C5FD;
+  color: #1E40AF;
+}
+.dark .pastel-card-blue {
+  background-color: #0B2038;
+  border-color: #60A5FA;
+  color: #E0F2FE;
+}
+
+.pastel-card-purple {
+  background-color: #FAF5FF;
+  border-color: #D8B4FE;
+  color: #6B21A8;
+}
+.dark .pastel-card-purple {
+  background-color: #241238;
+  border-color: #C084FC;
+  color: #F3E8FF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

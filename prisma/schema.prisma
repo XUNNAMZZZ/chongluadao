@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminAccount {
+  id            String        @id @default(cuid())
+  username      String        @unique
+  passwordHash  String
+  recoveryEmail String?
+  lastLoginAt   DateTime?
+  createdAt     DateTime      @default(now())
+  devices       AdminDevice[]
+}
+
+model AdminDevice {
+  id           String       @id @default(cuid())
+  adminId      String
+  deviceHash   String
+  deviceName   String
+  ipAddress    String
+  userAgent    String
+  isTrusted    Boolean      @default(false)
+  isActive     Boolean      @default(true)
+  lastActiveAt DateTime     @default(now())
+  createdAt    DateTime     @default(now())
+  admin        AdminAccount @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([deviceHash])
+}
+
+model SystemConfig {
+  id               String   @id @default(cuid())
+  featureFlags     Json     @default("{}")
+  encryptedApiKeys Json     @default("{}")
+  antiDdosThreshold Int     @default(100)
+  updatedAt        DateTime @updatedAt
+}
+
+model ThreatScan {
+  id               String   @id @default(cuid())
+  inputHash        String   @unique
+  inputType        String
+  rawInputMasked   String
+  riskScore        Int
+  verdict          String
+  simpleSummary    Json
+  technicalDetails Json
+  latencyMs        Int      @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([inputHash])
+  @@index([createdAt])
+}
+
+model ScamArticle {
+  id             String   @id @default(cuid())
+  title          String
+  slug           String   @unique
+  summary        String
+  content        String
+  coverImageUrl  String?
+  category       String   @default("GENERAL")
+  isOfficialAdmin Boolean @default(false)
+  aiReviewed     Boolean  @default(false)
+  aiReviewNote   String?
+  aiConfidence   Int?
+  status         String   @default("PENDING_ADMIN")
+  authorName     String   @default("Cộng đồng")
+  createdAt      DateTime @default(now())
+
+  @@index([status])
+  @@index([slug])
+}
+
+model VerifiedIndicator {
+  id             String   @id @default(cuid())
+  type           String
+  value          String
+  bankName       String?
+  accountHolder  String?
+  scamCategory   String?
+  sourceTitle    String?
+  sourceUrl      String?
+  createdAt      DateTime @default(now())
+
+  @@index([value])
+  @@index([type])
+}
+
+model LiveThreatEvent {
+  id               String   @id @default(cuid())
+  indicator        String
+  tld              String?
+  targetedBrand    String?
+  sourceFeed       String   @default("COMMUNITY")
+  status           String   @default("ACTIVE")
+  screenshotUrl    String?
+  whoisData        Json     @default("{}")
+  redirectChain    Json     @default("[]")
+  aiAnalysis       Json     @default("{}")
+  linkedIndicators Json     @default("[]")
+  sourceCountry    String?
+  sourceCoords     Json?
+  targetProvince   String?
+  targetCoords     Json?
+  isEarlyWarning   Boolean  @default(false)
+  detectedAt       DateTime @default(now())
+
+  @@index([status])
+  @@index([detectedAt])
+  @@index([targetedBrand])
+}
+
+model WatchlistSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  keywords  Json     @default("[]")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model SecurityLog {
+  id         String   @id @default(cuid())
+  severity   String   @default("INFO")
+  eventType  String
+  ipAddress  String?
+  details    Json     @default("{}")
+  isResolved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([severity])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model BlockedIp {
+  id        String   @id @default(cuid())
+  ipAddress String   @unique
+  reason    String
+  blockedBy String   @default("ADMIN")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([ipAddress])
+  @@index([isActive])
+}

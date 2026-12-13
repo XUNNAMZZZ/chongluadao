@@ -1,0 +1,39 @@
+{
+  "name": "Digital Shield - Khiên Số Hóa",
+  "short_name": "Khiên Số Hóa",
+  "description": "Nền tảng cảnh báo và phòng chống lừa đảo công nghệ cao tại Việt Nam",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060D0A",
+  "theme_color": "#10B981",
+  "orientation": "portrait-primary",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["utilities", "security"],
+  "shortcuts": [
+    {
+      "name": "Kiểm Tra Nhanh",
+      "short_name": "Kiểm Tra",
+      "description": "Kiểm tra link, số tài khoản hoặc tin nhắn nghi ngờ",
+      "url": "/",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
